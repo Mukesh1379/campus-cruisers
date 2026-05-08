@@ -1,0 +1,265 @@
+
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application, who can be a student or a driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The user's unique ID, matching their Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The driver's phone number."
+        },
+        "department": {
+          "type": "string",
+          "description": "The student's academic department (e.g., CSE, ECE)."
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user.",
+          "enum": [
+            "student",
+            "driver"
+          ]
+        },
+        "studentId": {
+          "type": "string",
+          "description": "The roll number of the student."
+        },
+        "stopId": {
+          "type": "string",
+          "description": "Reference to Stop. The ID of the bus stop assigned to the student (if any)."
+        },
+        "routeId": {
+          "type": "string",
+          "description": "The ID of the bus route the student is assigned to (derived from stopId)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "userType"
+      ]
+    },
+    "BusRoute": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusRoute",
+      "type": "object",
+      "description": "A bus route with a name and a list of associated stops.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique identifier for the bus route."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the bus route."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Stop": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stop",
+      "type": "object",
+      "description": "A specific stop along a bus route.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique identifier for the stop."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the bus stop."
+        },
+        "stopTime": {
+          "type": "string",
+          "description": "The scheduled time for the bus to arrive at this stop (e.g., 08:30 AM)."
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. The bus route this stop belongs to."
+        },
+        "order": {
+          "type": "number",
+          "description": "The sequential order of this stop on the route."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude of the bus stop."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude of the bus stop."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "busRouteId",
+        "order",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "BusLocation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusLocation",
+      "type": "object",
+      "description": "Real-time location of a bus on a specific route.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique identifier for the location entry."
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. The route the bus is on."
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to User. The driver of the bus."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The current latitude of the bus."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The current longitude of the bus."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The time the location was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "busRouteId",
+        "driverId",
+        "latitude",
+        "longitude",
+        "timestamp"
+      ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Feedback submitted by a student.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique identifier for the feedback."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to User. The student who submitted the feedback."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the feedback message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The time the feedback was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "message",
+        "timestamp"
+      ]
+    },
+    "CampusSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CampusSettings",
+      "type": "object",
+      "description": "Global settings for the campus location.",
+      "properties": {
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" }
+      }
+    }
+  },
+  "auth": {
+    "providers": [
+      "password"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores private profiles for all users (students and drivers). A user can only access their own document."
+        }
+      },
+      {
+        "path": "/bus_routes/{busRouteId}",
+        "definition": {
+          "entityName": "BusRoute",
+          "schema": {
+            "$ref": "#/backend/entities/BusRoute"
+          },
+          "description": "A collection of all bus routes. Managed exclusively by admins."
+        }
+      },
+      {
+        "path": "/bus_locations/{busLocationId}",
+        "definition": {
+          "entityName": "BusLocation",
+          "schema": {
+            "$ref": "#/backend/entities/BusLocation"
+          },
+          "description": "Stores the real-time location of buses. Writable by drivers, readable by students on the same route."
+        }
+      },
+      {
+        "path": "/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "A collection for feedback submitted by students. Students can only create and read their own feedback. Admins can read all feedback."
+        }
+      },
+      {
+        "path": "/settings/campus",
+        "definition": {
+          "entityName": "CampusSettings",
+          "schema": {
+             "$ref": "#/backend/entities/CampusSettings"
+          },
+          "description": "Stores global settings like the default campus map center."
+        }
+      }
+    ]
+  }
+}
